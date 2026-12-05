@@ -10,7 +10,7 @@
   "author": "Ale Ornelas",
   "license": "MIT",
   "devDependencies": {
-    "cz-conventional-changelog": "3.3.0",
+    "cz-conventional-changelog": "5.0.1",
     "husky": "7.0.2"
   },
   "config": {
