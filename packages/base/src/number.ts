@@ -43,6 +43,7 @@ export function toFs(n: number, format?: Format, options: Intl.NumberFormatOptio
       }
       return new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3, ...options }).format(scaled) + ' ' + units[i]
     }
+    default: throw new RangeError("Unknown number format")
   }
 }
 export { toFs as toFormattedS }
