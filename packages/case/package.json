@@ -1,43 +1,70 @@
 {
   "name": "@activesupport.js/case",
-  "version": "0.1.5",
+  "version": "1.0.0",
   "description": "ActiveSupport Helpers for JS",
-  "main": "dist/index.js",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/case/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/case/src/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./pure": {
+      "types": "./dist/case/src/pure.d.ts",
+      "import": "./dist/pure.js",
+      "require": "./dist/pure.cjs"
+    },
+    "./string": {
+      "types": "./dist/case/src/string.d.ts",
+      "import": "./dist/string.js",
+      "require": "./dist/string.cjs"
+    },
+    "./inflection": {
+      "types": "./dist/case/src/inflection.d.ts",
+      "import": "./dist/inflection.js",
+      "require": "./dist/inflection.cjs"
+    },
+    "./transliteration": {
+      "types": "./dist/case/src/transliteration.d.ts",
+      "import": "./dist/transliteration.js",
+      "require": "./dist/transliteration.cjs"
+    },
+    "./prototype/string": {
+      "types": "./dist/case/src/prototype/string.d.ts",
+      "import": "./dist/prototype/string.js",
+      "require": "./dist/prototype/string.cjs"
+    },
+    "./prototype/inflection": {
+      "types": "./dist/case/src/prototype/inflection.d.ts",
+      "import": "./dist/prototype/inflection.js",
+      "require": "./dist/prototype/inflection.cjs"
+    },
+    "./prototype/transliteration": {
+      "types": "./dist/case/src/prototype/transliteration.d.ts",
+      "import": "./dist/prototype/transliteration.js",
+      "require": "./dist/prototype/transliteration.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE-Rails",
+    "LICENSE-I18n"
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/yknx4/activesupport.js.git"
+    "url": "git+https://github.com/yknx4/activesupport.js.git",
+    "directory": "packages/case"
   },
   "author": "Ale Ornelas",
   "license": "MIT",
   "scripts": {
-    "test": "jest",
-    "build": "tsc"
+    "build": "vite build --config ../../vite.config.ts && tsc"
   },
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "eslint --fix"
-    ]
-  },
-  "devDependencies": {
-    "@types/jest": "27.4.1",
-    "@types/pluralize": "0.0.29",
-    "@typescript-eslint/eslint-plugin": "5.10.0",
-    "@typescript-eslint/parser": "5.10.0",
-    "eslint": "8.7.0",
-    "eslint-config-standard-with-typescript": "21.0.1",
-    "eslint-plugin-import": "2.25.4",
-    "eslint-plugin-node": "11.1.0",
-    "eslint-plugin-promise": "6.0.0",
-    "jest": "27.5.1",
-    "lint-staged": "11.1.2",
-    "ts-jest": "27.1.3",
-    "typescript": "4.6.2",
-    "typedoc": "0.22.13",
-    "typedoc-plugin-markdown": "3.11.14"
-  },
-  "dependencies": {
-    "case": "^1.6.3",
-    "pluralize": "^8.0.0",
-    "transliteration": "^2.2.0"
-  }
+  "sideEffects": [
+    "./dist/index.*",
+    "./dist/prototype/*"
+  ]
 }

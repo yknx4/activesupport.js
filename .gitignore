@@ -3,3 +3,5 @@
 /**/.tsBuildInfoFile
 /**/dist
 /**/coverage
+.stryker-tmp/
+reports/

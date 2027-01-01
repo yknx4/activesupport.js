@@ -1,234 +1,139 @@
-import { detectIndentation } from './string.util'
+import { detectIndentation } from './string.util.js'
 
-declare global {
-  interface OmissionOptions {
-  /**
-   * Ellipsis can be customized with the :omission option
-   */
-    omission?: string
-    /**
-   * Pass a :separator to truncate the string at a natural break
-   * The option :separator can be a regexp
-   */
-    separator?: string | RegExp
-  }
-
-  interface String {
-  /**
-   * The method remove will remove all occurrences of the pattern
-   * @param pattern
-   */
-    remove: (pattern: RegExp) => string
-    /**
-   * The method squish strips leading and trailing whitespace, and substitutes runs of whitespace with a single space each
-   */
-    squish: () => string
-    /**
-   * The method truncate returns a copy of its receiver truncated after a given length
-   * @param length
-   * @param options
-   */
-    truncate: (length: number, options?: OmissionOptions) => string
-    /**
-   * The method truncate_words returns a copy of its receiver truncated after a given number of words
-   * @param words
-   * @param options
-   */
-    truncateWords: (words: number, options?: OmissionOptions) => string
-    /**
-   * The indent method indents the lines in the receiver
-   * @param length
-   * @param indentString The second argument, indent_string, specifies which indent string to use. The default is nil, which tells the method to make an educated guess peeking at the first indented line, and fallback to a space if there is none
-   * @param indentEmptyLines The third argument, indent_empty_lines, is a flag that says whether empty lines should be indented. Default is false.
-   */
-    indent(length: number, indentString?: string, indentEmptyLines?: boolean): string
-    /**
-   * The at method returns the character of the string at position position
-   * @param position
-   */
-    at(position: number): string | undefined
-    /**
-   * The from method returns the substring of the string starting at position position
-   * @param position
-   */
-    from(position: number): string | undefined
-    /**
-   * The to method returns the substring of the string up to position position
-   * @param position
-   */
-    to(position: number): string
-    /**
-   * The first method returns a substring containing the first limit characters of the string.
-   * @param position
-   */
-    first(limit?: number): string
-    /**
-   * The last method returns a substring containing the last limit characters of the string.
-   * @param position
-   */
-    last(limit?: number): string
-    /**
-   * The reverse method reverses the string
-   */
-    reverse(): string
-    /**
-     * Returns a new String with the given record separator removed from the end of str (if present). If $/ has not been changed from the default Ruby record separator, then chomp also removes carriage return characters (that is it will remove \n, \r, and \r\n). If $/ is an empty string, it will remove all trailing newlines from the string.
-     * @param separator
-     */
-    chomp(separator?: string): string
-    /**
-     * Centers str in width. If width is greater than the length of str, returns a new String of length width with str centered and padded with padstr; otherwise, returns str.
-     * @param width
-     * @param padstr
-     */
-    center(width: number, padstr?: string): string
-    /**
-     * Treats leading characters from str as a string of hexadecimal digits (with an optional sign and an optional 0x) and returns the corresponding number. Zero is returned on error.
-     */
-    hex(): number
-    /**
-     * Returns an array of lines in str split using the supplied record separator (\n by default).
-     * @param separator
-     */
-    lines(separator?: string): string[]
-    /**
-     * If integer is greater than the length of str, returns a new String of length integer with str left justified and padded with padstr; otherwise, returns str.
-     * @param integer
-     * @param padstr
-     */
-    ljust(integer: number, padstr?: string): string
-    /**
-     * Treats leading characters of str as a string of octal digits (with an optional sign) and returns the corresponding number. Returns 0 if the conversion fails.
-     */
-    oct(): number
-    /**
-     * If integer is greater than the length of str, returns a new String of length integer with str right justified and padded with padstr; otherwise, returns str.
-     * @param integer
-     * @param padstr
-     */
-    rjust(integer: number, padstr?: string): string
-  }
+export interface OmissionOptions {
+  omission?: string
+  separator?: string | RegExp
 }
 
-String.prototype.reverse = function () {
-  return this.split('').reverse().join('')
+function globalPattern(pattern: RegExp): RegExp {
+  return new RegExp(pattern.source, pattern.global ? pattern.flags : pattern.flags + 'g')
 }
 
-String.prototype.remove = function (pattern: RegExp) {
-  return this.replace(pattern, '')
+function limitOf(n: number): number {
+  if (n < 0) throw new RangeError('negative limit')
+  return n
 }
 
-String.prototype.squish = function () {
-  return this.replace(/^\s+/, '').replace(/\s+$/, '').replace(/\s+/, ' ')
+// oxlint-disable-next-line unicorn/no-array-reverse -- A fresh array works in browsers predating toReversed.
+export function reverse(text: string) { return Array.from(text).reverse().join('') }
+
+export function remove(text: string, ...patterns: (string | RegExp)[]) {
+  return patterns.reduce<string>((s, p) => typeof p === 'string'
+    ? s.split(p).join('')
+    : s.replace(globalPattern(p), ''), text)
 }
 
-String.prototype.truncate = function (length: number, options?: OmissionOptions) {
-  const { omission = '...', separator } = options ?? {}
-  if (length > this.length) {
-    return this.toString()
+export function squish(text: string) { return text.trim().replace(/\s+/g, ' ') }
+
+export function exclude(text: string, value: string) { return !text.includes(value) }
+
+export function stripHeredoc(text: string) {
+  const rows = text.split('\n')
+  // Rails removes the lexicographically smallest indent, including its exact mix of tabs and spaces.
+  let prefix: string | undefined
+  for (const row of rows) {
+    const leading = row.match(/^[ \t]*(?=\S)/)?.[0]
+    if (leading !== undefined && (prefix === undefined || leading < prefix)) prefix = leading
   }
-  if (separator === undefined) {
-    return this.slice(0, length - omission.length) + omission
-  }
-  const maxString = this.slice(0, length - omission.length)
+  if (!prefix) return text
+  const indentation = prefix
+  return rows.map(row => row.startsWith(indentation) ? row.slice(indentation.length) : row).join('\n')
+}
+
+export function truncate(text: string, length: number, { omission = '...', separator }: OmissionOptions = {}) {
+  const chars = Array.from(text)
+  if (chars.length <= length) return text
+  const room = length - Array.from(omission).length
+  if (room <= 0) return omission
+  let end = chars.slice(0, room).join('').length
   if (typeof separator === 'string') {
-    const lastPosition = maxString.lastIndexOf(separator)
-    return maxString.slice(0, lastPosition) + omission
-  } else {
-    const newRegex = new RegExp(`${separator.source}[^${separator.source}]*?$`, separator.flags)
-    return maxString.replace(newRegex, omission)
+    const pos = text.lastIndexOf(separator, end)
+    if (pos >= 0) end = pos
+  } else if (separator) {
+    const max = end
+    for (const match of text.matchAll(globalPattern(separator))) {
+      if (match.index > max) break
+      end = match.index
+    }
   }
+  return text.slice(0, end) + omission
 }
 
-String.prototype.truncateWords = function (words: number, options?: OmissionOptions) {
-  const { omission = '...', separator = ' ' } = options ?? {}
-  const wordsList = this.split(separator)
-  if (words > wordsList.length) {
-    return this.toString()
+export function truncateWords(text: string, count: number, { omission = '...', separator = /\s+/ }: OmissionOptions = {}) {
+  const pattern = typeof separator === 'string' ? separator : globalPattern(separator)
+  let start = 0
+  for (let word = 1; word <= count && start < text.length; word++) {
+    // Rails requires at least one character before each separator.
+    const next = start + ((text.codePointAt(start) ?? 0) > 0xffff ? 2 : 1)
+    if (typeof pattern === 'string') {
+      const index = text.indexOf(pattern, next)
+      if (index < 0) break
+      if (word === count) return text.slice(0, index) + omission
+      start = index + pattern.length
+    } else {
+      pattern.lastIndex = next
+      const match = pattern.exec(text)
+      if (!match) break
+      if (word === count) return text.slice(0, match.index) + omission
+      start = pattern.lastIndex
+    }
   }
-  if (typeof separator === 'string') {
-    return wordsList.slice(0, words).join(separator) + omission
-  } else {
-    return wordsList.slice(0, words).join(' ') + omission
+  return text
+}
+
+export function truncateBytes(text: string, length: number, { omission = '…' } = {}) {
+  const encoder = new TextEncoder()
+  const size = (s: string) => encoder.encode(s).length
+  if (size(text) <= length) return text
+  let remaining = length - size(omission)
+  if (remaining < 0) throw new RangeError('omission exceeds byte limit')
+  let result = ''
+  for (const { segment } of new Intl.Segmenter().segment(text)) {
+    remaining -= size(segment)
+    if (remaining < 0) break
+    result += segment
   }
+  return result + omission
 }
 
-String.prototype.indent = function (length: number, indentString?: string, indentEmptyLines: boolean = false) {
-  const finalIndentString = indentString ?? detectIndentation(this.toString())
-  const lines = this.split('\n')
-  return lines.map(l => l === '' && !indentEmptyLines ? '' : l.padStart(l.length + length, finalIndentString)).join('\n')
+export function indent(text: string, amount: number, indentString = detectIndentation(text), indentEmptyLines = false) {
+  const prefix = indentString.repeat(amount)
+  return text.split('\n').map(line => line || indentEmptyLines ? prefix + line : '').join('\n')
 }
 
-String.prototype.at = function (position: number) {
-  if (position > this.length) {
-    return undefined
-  }
-  if (position < 0) {
-    return this[this.length + position]
-  }
-  return this[position]
-}
-String.prototype.to = function (position: number) { return this.slice(0, position + 1) }
-String.prototype.from = function (position: number) {
-  const result = this.slice(position, this.length)
-  if (result === '') {
-    return undefined
-  }
-  return result
-}
-String.prototype.first = function (limit: number = 1) {
-  if (limit < 0) {
-    throw new Error('negative limit')
-  }
-  return this.slice(0, limit)
+export function to(text: string, position: number) {
+  const chars = Array.from(text)
+  return chars.slice(0, Math.max(0, (position < 0 ? chars.length + position : position) + 1)).join('')
 }
 
-String.prototype.last = function (limit: number = 1) {
-  if (limit < 0) {
-    throw new Error('negative limit')
-  }
-  return this.reverse().first(limit).reverse()
+export function from(text: string, position: number) {
+  const chars = Array.from(text)
+  return Math.abs(position) > chars.length ? undefined : chars.slice(position).join('')
 }
 
-String.prototype.chomp = function (separator?: string) {
-  if (separator === undefined) {
-    return this.replace(/(\n+|(\r\n)+|\r+)$/, '')
-  }
-  if (separator === '') {
-    return this.replace(/(\r\n)+$/, '')
-  }
-  return this.replace(new RegExp(`(${separator})+$`), '')
+export function first(text: string, limit = 1) { return Array.from(text).slice(0, limitOf(limit)).join('') }
+
+export function last(text: string, limit = 1) {
+  const chars = Array.from(text)
+  return chars.slice(Math.max(0, chars.length - limitOf(limit))).join('')
 }
 
-String.prototype.center = function (width: number, padstr?: string) {
-  if (this.length > width) {
-    return this.toString()
-  }
-  const missingLenght = width - this.length
-  const half = missingLenght / 2
-  return this.padStart(this.length + half, padstr).padEnd(width, padstr)
+export function chomp(text: string, separator?: string) {
+  if (separator === undefined) return text.replace(/\r?\n$|\r$/, '')
+  if (separator === '') return text.replace(/(\r?\n)+$/, '')
+  return text.endsWith(separator) ? text.slice(0, -separator.length) : text
 }
 
-String.prototype.hex = function () {
-  const result = parseInt(this.toString(), 16)
-  return isNaN(result) ? 0 : result
+export function center(text: string, width: number, pad?: string) {
+  return text.padStart((width + text.length) / 2, pad).padEnd(width, pad)
 }
 
-String.prototype.lines = function (separator: string = '\n') {
-  return this.split(separator)
-}
+export function hex(text: string) { return Number.parseInt(text, 16) || 0 }
 
-String.prototype.ljust = function (integer: number, padstr?: string) {
-  return this.padEnd(integer, padstr)
-}
+export function oct(text: string) { return Number.parseInt(text, 8) || 0 }
 
-String.prototype.rjust = function (integer: number, padstr?: string) {
-  return this.padStart(integer, padstr)
-}
+export function lines(text: string, separator = '\n') { return text.split(separator) }
 
-String.prototype.oct = function () {
-  const result = parseInt(this.toString(), 8)
-  return isNaN(result) ? 0 : result
-}
+export function ljust(text: string, width: number, pad?: string) { return text.padEnd(width, pad) }
 
-export type StringHelpers = String
+export function rjust(text: string, width: number, pad?: string) { return text.padStart(width, pad) }

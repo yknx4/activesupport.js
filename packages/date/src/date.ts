@@ -1,336 +1,111 @@
-import { DateTime, Duration, DurationInput, DateObjectUnits } from 'luxon'
+import { type Duration, shift, toDateTime, type Units } from './duration.util.js'
+import { tomorrow, yesterday } from './calendar.js'
 
-declare global {
+export { toDateTime, toDateTime as inTimeZone, toDateTime as toTime, yesterday, tomorrow }
+export const utc = (date: Date) => new Date(date)
+export type Delta = Units | Duration | number
+function units(delta: Delta): Units {
+  if (typeof delta === 'number') return { seconds: delta }
+  return 'parts' in delta ? delta.parts : delta
+}
+export const advance = (date: Date, delta: Delta) => shift(date, units(delta), 1)
+export const ago = (date: Date, delta: Delta) => shift(date, units(delta), -1)
+export { advance as since, advance as in }
+export const daysAgo = (date: Date, days: number) => ago(date, { days })
+export const daysSince = (date: Date, days: number) => advance(date, { days })
+export const weeksAgo = (date: Date, weeks: number) => ago(date, { weeks })
+export const weeksSince = (date: Date, weeks: number) => advance(date, { weeks })
+export const monthsAgo = (date: Date, months: number) => ago(date, { months })
+export const monthsSince = (date: Date, months: number) => advance(date, { months })
+export const yearsAgo = (date: Date, years: number) => ago(date, { years })
+export const yearsSince = (date: Date, years: number) => advance(date, { years })
+export const nextDay = (date: Date, n = 1) => daysSince(date, n)
+export const prevDay = (date: Date, n = 1) => daysAgo(date, n)
+export const nextMonth = (date: Date, n = 1) => monthsSince(date, n)
+export const prevMonth = (date: Date, n = 1) => monthsAgo(date, n)
+export const nextQuarter = (date: Date) => monthsSince(date, 3)
+export const prevQuarter = (date: Date) => monthsAgo(date, 3)
+export const nextYear = (date: Date, n = 1) => yearsSince(date, n)
+export const prevYear = (date: Date, n = 1) => yearsAgo(date, n)
+export { prevMonth as lastMonth, prevQuarter as lastQuarter, prevYear as lastYear }
 
-  interface DateConstructor {
-    yesterday(): Date
-    tomorrow(): Date
-  }
-
-  interface Date {
-    /**
-     * Converts JSDate to Luxon's DateTime
-     */
-    toDateTime(): DateTime
-    /**
-     * The methods beginning_of_year and end_of_year return the dates for the beginning and end of the year
-     */
-    beginningOfYear(): Date
-    /**
-     * The methods beginning_of_quarter and end_of_quarter return the dates for the beginning and end of the quarter of the receiver's calendar year
-     */
-    beginningOfQuarter(): Date
-    /**
-     * The methods beginning_of_month and end_of_month return the dates for the beginning and end of the month
-     */
-    beginningOfMonth(): Date
-    /**
-     * The methods beginning_of_week and end_of_week return the dates for the beginning and end of the week, respectively.
-     */
-    beginningOfWeek(): Date
-    /**
-     * The method beginning_of_day returns a timestamp at the beginning of the day (00:00:00)
-     */
-    beginningOfDay(): Date
-    /**
-     * The method beginning_of_hour returns a timestamp at the beginning of the hour (hh:00:00)
-     */
-    beginningOfHour(): Date
-    /**
-     * The method beginning_of_minute returns a timestamp at the beginning of the minute (hh:mm:00)
-     */
-    beginningOfMinute(): Date
-    /**
-     * is aliased to beginningOfDay
-     */
-    midnight(): Date
-    /**
-     * The method end_of_minute returns a timestamp at the end of the minute (hh:mm:59)
-     */
-    endOfMinute(): Date
-    /**
-     * The method end_of_hour returns a timestamp at the end of the hour (hh:59:59)
-     */
-    endOfHour(): Date
-    /**
-     * The method end_of_day returns a timestamp at the end of the day (23:59:59)
-     */
-    endOfDay(): Date
-    /**
-     * The methods beginning_of_week and end_of_week return the dates for the beginning and end of the week, respectively.
-     */
-    endOfWeek(): Date
-    /**
-     * The methods beginning_of_month and end_of_month return the dates for the beginning and end of the month
-     */
-    endOfMonth(): Date
-    /**
-     * The methods beginning_of_quarter and end_of_quarter return the dates for the beginning and end of the quarter of the receiver's calendar year
-     */
-    endOfQuarter(): Date
-    /**
-     * The methods beginning_of_year and end_of_year return the dates for the beginning and end of the year
-     */
-    endOfYear(): Date
-    /**
-     * The method ago receives a number of seconds as argument and returns a timestamp those many seconds ago from midnight
-     * @param input
-     */
-    ago(input: Duration): Date
-    /**
-     * The method years_ago receives a number of years and returns the same date those many years ago
-     * @param years
-     */
-    yearsAgo(years: number): Date
-    /**
-     * The method monthsAgo receives a number of months and returns the same date those many months ago
-     * @param months
-     */
-    monthsAgo(months: number): Date
-    /**
-     * The method monthsSince receives a number of months and returns the same date those many months in the future
-     * @param months
-     */
-    monthsSince(months: number): Date
-    /**
-     * years_since moves forward in time
-     * @param years
-     */
-    yearsSince(years: number): Date
-    /**
-     * last_year is short-hand for #years_ago(1)
-     */
-    lastYear(): Date
-    /**
-     * last_month is short-hand for #months_ago(1)
-     */
-    lastMonth(): Date
-    /**
-     * The method weeksAgo receives a number of weeks and returns the same date those many weeks ago
-     * @param weeks
-     */
-    weeksAgo(weeks: number): Date
-    /**
-     * The method weeksSince receives a number of weeks and returns the same date those many weeks in the future
-     * @param weeks
-     */
-    weeksSince(weeks: number): Date
-    /**
-     * since moves forward. see ago
-     * @param seconds
-     */
-    since(seconds: number): Date
-    in(seconds: number): Date
-    utc(): Date
-    /**
-     * Returns the number of seconds since 00:00:00.
-     */
-    secondsSinceMidnight(): number
-    /**
-     * Returns the number of seconds until 23:59:59.
-     */
-    secondsUntilEndOfDay(): number
-    /**
-     * The most generic way to jump to other days is advance.
-     * @param option
-     */
-    advance(option: DurationInput): Date
-    /**
-     * The method change allows you to get a new date which is the same as the receiver except for the given year, month, or day
-     * @param option
-     */
-    change(option: DateObjectUnits): Date
-    /**
-    * nextWeek is short-hand for #monthsSince(1)
-    */
-    nextWeek(): Date
-    /**
-     * prev_week is aliased to last_week
-     */
-    prevWeek(): Date
-    lastWeek(): Date
-    isPast(): boolean
-    isToday(): boolean
-    isTomorrow(): boolean
-    isNextDay(): boolean
-    isYesterday(): boolean
-    isPrevDay(): boolean
-    isFuture(): boolean
-    isOnWeekday(): boolean
-    isOnWeekend(): boolean
-  }
+interface Changes {
+  year?: number
+  month?: number
+  day?: number
+  hour?: number
+  minute?: number
+  second?: number
+  millisecond?: number
+}
+export function change(date: Date, fields: Changes) {
+  const { hour, minute, second } = fields
+  const reset = hour !== undefined ? { minute: 0, second: 0, millisecond: 0 }
+    : minute !== undefined ? { second: 0, millisecond: 0 }
+    : second !== undefined ? { millisecond: 0 } : {}
+  return new Date(toDateTime(date).with({ ...reset, ...fields }).epochMilliseconds)
 }
 
-Date.yesterday = function () {
-  return DateTime.now().minus({ day: 1 }).toJSDate()
-}
+export const beginningOfMinute = (date: Date) => change(date, { second: 0 })
+export const beginningOfHour = (date: Date) => change(date, { minute: 0 })
+export const beginningOfDay = (date: Date) => new Date(toDateTime(date).startOfDay().epochMilliseconds)
+export const middleOfDay = (date: Date) => change(date, { hour: 12 })
+export const beginningOfMonth = (date: Date) => change(date, { day: 1, hour: 0 })
+export const quarter = (date: Date) => Math.floor(date.getMonth() / 3) + 1
+export const beginningOfQuarter = (date: Date) => change(date, { month: quarter(date) * 3 - 2, day: 1, hour: 0 })
+export const beginningOfYear = (date: Date) => change(date, { month: 1, day: 1, hour: 0 })
+export const endOfMinute = (date: Date) => change(date, { second: 59, millisecond: 999 })
+export const endOfHour = (date: Date) => change(date, { minute: 59, second: 59, millisecond: 999 })
+export const endOfDay = (date: Date) => change(date, { hour: 23, minute: 59, second: 59, millisecond: 999 })
+export const endOfMonth = (date: Date) => endOfDay(change(date, { day: toDateTime(date).daysInMonth }))
+export const endOfQuarter = (date: Date) => endOfMonth(change(date, { month: quarter(date) * 3 }))
+export const endOfYear = (date: Date) => endOfDay(change(date, { month: 12, day: 31 }))
 
-Date.tomorrow = function () {
-  return DateTime.now().plus({ day: 1 }).toJSDate()
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
+export function daysToWeekStart(date: Date, start: Weekday = 1) {
+  return (date.getDay() - start + 7) % 7
 }
+export const beginningOfWeek = (date: Date, start?: Weekday) => beginningOfDay(daysAgo(date, daysToWeekStart(date, start)))
+export const endOfWeek = (date: Date, start?: Weekday) => endOfDay(daysSince(date, 6 - daysToWeekStart(date, start)))
+export const monday = (date: Date) => beginningOfWeek(date)
+export const sunday = (date: Date) => endOfWeek(date)
+export const nextOccurring = (date: Date, day: Weekday) => daysSince(date, 7 - daysToWeekStart(date, day))
+export const prevOccurring = (date: Date, day: Weekday) => daysAgo(date, daysToWeekStart(date, day) || 7)
+export const isOnWeekend = (date: Date) => [0, 6].includes(date.getDay())
+export const isOnWeekday = (date: Date) => !isOnWeekend(date)
+export const nextWeekday = (date: Date) => isOnWeekend(tomorrow(date)) ? nextOccurring(date, 1) : tomorrow(date)
+export const prevWeekday = (date: Date) => isOnWeekend(yesterday(date)) ? prevOccurring(date, 5) : yesterday(date)
+function week(date: Date, day: Weekday, sameTime: boolean) {
+  const result = daysSince(date, (day + 6) % 7 - daysToWeekStart(date))
+  return sameTime ? result : beginningOfDay(result)
+}
+export const nextWeek = (date: Date, day: Weekday = 1, sameTime = false) => week(weeksSince(date, 1), day, sameTime)
+export const prevWeek = (date: Date, day: Weekday = 1, sameTime = false) => week(weeksAgo(date, 1), day, sameTime)
+export { prevWeek as lastWeek, prevWeekday as lastWeekday }
 
-Date.prototype.toDateTime = function () {
-  return DateTime.fromJSDate(this)
-}
+export const allDay = (date: Date) => [beginningOfDay(date), endOfDay(date)] as const
+export const allWeek = (date: Date, start?: Weekday) => [beginningOfWeek(date, start), endOfWeek(date, start)] as const
+export const allMonth = (date: Date) => [beginningOfMonth(date), endOfMonth(date)] as const
+export const allQuarter = (date: Date) => [beginningOfQuarter(date), endOfQuarter(date)] as const
+export const allYear = (date: Date) => [beginningOfYear(date), endOfYear(date)] as const
+export const secondsSinceMidnight = (date: Date) => (date.getTime() - beginningOfDay(date).getTime()) / 1000
+export const secondsUntilEndOfDay = (date: Date) => Math.floor((endOfDay(date).getTime() - date.getTime()) / 1000)
+export const secFraction = (date: Date) => date.getMilliseconds() / 1000
+export const isBefore = (date: Date, other: Date) => date < other
+export const isAfter = (date: Date, other: Date) => date > other
+export const isPast = (date: Date) => date.getTime() < Date.now()
+export const isFuture = (date: Date) => date.getTime() > Date.now()
+export const isToday = (date: Date) => date.toDateString() === new Date().toDateString()
+export const isYesterday = (date: Date) => date.toDateString() === yesterday().toDateString()
+export const isTomorrow = (date: Date) => date.toDateString() === tomorrow().toDateString()
+export { isYesterday as isPrevDay, isTomorrow as isNextDay }
 
-Date.prototype.beginningOfDay = function () {
-  return this.toDateTime().startOf('day').toJSDate()
+export {
+  beginningOfDay as midnight, beginningOfDay as atMidnight, middleOfDay as noon, middleOfDay as midday,
+  middleOfDay as atNoon, middleOfDay as atMidday, middleOfDay as atMiddleOfDay,
+  beginningOfMinute as atBeginningOfMinute, beginningOfHour as atBeginningOfHour, beginningOfDay as atBeginningOfDay,
+  beginningOfWeek as atBeginningOfWeek, beginningOfMonth as atBeginningOfMonth,
+  beginningOfQuarter as atBeginningOfQuarter, beginningOfYear as atBeginningOfYear,
+  endOfMinute as atEndOfMinute, endOfHour as atEndOfHour, endOfDay as atEndOfDay,
+  endOfWeek as atEndOfWeek, endOfMonth as atEndOfMonth, endOfQuarter as atEndOfQuarter, endOfYear as atEndOfYear,
 }
-
-Date.prototype.beginningOfYear = function () {
-  return this.toDateTime().startOf('year').toJSDate()
-}
-
-Date.prototype.beginningOfQuarter = function () {
-  return this.toDateTime().startOf('quarter').toJSDate()
-}
-
-Date.prototype.beginningOfMonth = function () {
-  return this.toDateTime().startOf('month').toJSDate()
-}
-
-Date.prototype.beginningOfWeek = function () {
-  return this.toDateTime().startOf('week').toJSDate()
-}
-
-Date.prototype.beginningOfDay = function () {
-  return this.toDateTime().startOf('day').toJSDate()
-}
-
-Date.prototype.beginningOfHour = function () {
-  return this.toDateTime().startOf('hour').toJSDate()
-}
-
-Date.prototype.beginningOfMinute = function () {
-  return this.toDateTime().startOf('minute').toJSDate()
-}
-
-Date.prototype.midnight = Date.prototype.beginningOfDay
-
-Date.prototype.endOfMinute = function () {
-  return this.toDateTime().endOf('minute').toJSDate()
-}
-Date.prototype.endOfHour = function () {
-  return this.toDateTime().endOf('hour').toJSDate()
-}
-Date.prototype.endOfDay = function () {
-  return this.toDateTime().endOf('day').toJSDate()
-}
-Date.prototype.endOfWeek = function () {
-  return this.toDateTime().endOf('week').toJSDate()
-}
-Date.prototype.endOfMonth = function () {
-  return this.toDateTime().endOf('month').toJSDate()
-}
-Date.prototype.endOfQuarter = function () {
-  return this.toDateTime().endOf('quarter').toJSDate()
-}
-Date.prototype.endOfYear = function () {
-  return this.toDateTime().endOf('year').toJSDate()
-}
-
-Date.prototype.advance = function (input) {
-  return this.toDateTime().plus(input).toJSDate()
-}
-
-Date.prototype.ago = function (input) {
-  return this.toDateTime().minus(input).toJSDate()
-}
-
-Date.prototype.yearsAgo = function (years) {
-  return this.ago(Duration.fromObject({ years }))
-}
-
-Date.prototype.monthsAgo = function (months) {
-  return this.ago(Duration.fromObject({ months }))
-}
-
-Date.prototype.since = function (seconds) {
-  return this.toDateTime().plus({ seconds }).toJSDate()
-}
-
-Date.prototype.yearsSince = function (years) {
-  return this.ago(Duration.fromObject({ years }))
-}
-
-Date.prototype.monthsAgo = function (months) {
-  return this.ago(Duration.fromObject({ months }))
-}
-
-Date.prototype.weeksAgo = function (weeks) {
-  return this.ago(Duration.fromObject({ weeks }))
-}
-
-Date.prototype.weeksSince = function (weeks) {
-  return this.advance(Duration.fromObject({ weeks }))
-}
-
-Date.prototype.lastYear = function () {
-  return this.yearsAgo(1)
-}
-
-Date.prototype.lastMonth = function () {
-  return this.monthsAgo(1)
-}
-
-Date.prototype.in = Date.prototype.since
-
-Date.prototype.utc = function () {
-  return this.toDateTime().toUTC().toJSDate()
-}
-
-Date.prototype.secondsSinceMidnight = function () {
-  return this.toDateTime().diff(DateTime.fromJSDate(this.midnight()), 'seconds').seconds
-}
-
-Date.prototype.secondsUntilEndOfDay = function () {
-  return this.toDateTime().diff(DateTime.fromJSDate(this.endOfDay()), 'seconds').negate().seconds
-}
-
-Date.prototype.change = function (input) {
-  return this.toDateTime().set(input).toJSDate()
-}
-
-Date.prototype.nextWeek = function () {
-  return this.weeksSince(1)
-}
-
-Date.prototype.prevWeek = function () {
-  return this.weeksAgo(1)
-}
-
-Date.prototype.lastWeek = Date.prototype.prevWeek
-
-Date.prototype.isPast = function () {
-  return this.toDateTime() < DateTime.now()
-}
-
-Date.prototype.isToday = function () {
-  return this.toDateTime().hasSame(DateTime.now(), 'day')
-}
-
-Date.prototype.isTomorrow = function () {
-  return this.toDateTime().hasSame(Date.tomorrow().toDateTime(), 'day')
-}
-
-Date.prototype.isNextDay = Date.prototype.isTomorrow
-
-Date.prototype.isYesterday = function () {
-  return this.toDateTime().hasSame(Date.yesterday().toDateTime(), 'day')
-}
-
-Date.prototype.isPrevDay = Date.prototype.isYesterday
-
-Date.prototype.isFuture = function () {
-  return this.toDateTime() > DateTime.now()
-}
-
-Date.prototype.isOnWeekday = function () {
-  return this.toDateTime().weekday < 6
-}
-
-Date.prototype.isOnWeekend = function () {
-  return !this.isOnWeekday()
-}
-
-export type DateHelpers = Date

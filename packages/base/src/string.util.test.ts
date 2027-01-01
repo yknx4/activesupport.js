@@ -1,4 +1,5 @@
-import { detectIndentation } from './string.util'
+import { describe, expect, it } from 'vitest'
+import { detectIndentation } from './string.util.js'
 
 describe('detectIndentation', () => {
   it('should detect space indentation', () => expect(detectIndentation('  \t\tfoo')).toEqual(' '))
