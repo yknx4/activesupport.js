@@ -4,9 +4,15 @@ root="$PWD"
 consumer=$(mktemp -d)
 trap 'rm -rf "$consumer"' EXIT
 npm pack --workspaces --pack-destination "$consumer" --silent
-cp checks/*.mts "$consumer"
+cp checks/package.mts checks/pure/pure.mts "$consumer"
 cd "$consumer"
 npm init -y >/dev/null
+# Load the distribution as a static CDN tree before installing any dependencies.
+for package in base case date; do
+  mkdir "$package"
+  tar -xzf "activesupport.js-$package-"*.tgz --strip-components=1 -C "$package"
+  node --input-type=module -e "await import('./$package/dist/pure.js'); await import('./$package/dist/index.js')"
+done
 npm install --ignore-scripts --no-audit --no-fund ./*.tgz
 for file in pure.mts package.mts; do
   "$root/node_modules/.bin/tsc" --strict --noEmit --module nodenext --target es2023 --typeRoots "$root/node_modules/@types" --types node "$file"

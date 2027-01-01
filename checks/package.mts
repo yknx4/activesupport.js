@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { toJson } from '@activesupport.js/base/json'
+import { covers } from '@activesupport.js/base/range'
 import { squish } from '@activesupport.js/base/string'
 import { pluck } from '@activesupport.js/base/array'
 import { classify } from '@activesupport.js/case/inflection'
@@ -8,6 +10,8 @@ import { advance } from '@activesupport.js/date/date'
 
 const require = createRequire(import.meta.url)
 const ids: number[] = pluck([{ id: 2 }], 'id')
+assert.equal(toJson({ id: 2, other: 1 }, { only: ['id'] }), '{"id":2}')
+assert(covers([1, 3], 2))
 assert.deepEqual(ids, [2])
 assert.equal(squish('  hello   world '), 'hello world')
 assert.equal(classify('people'), 'Person')
