@@ -1,3 +1,5 @@
 import './prototype/string.js'
 import './prototype/number.js'
 import './prototype/array.js'
+import './prototype/presence.js'
+import './prototype/object.js'

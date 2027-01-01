@@ -8,6 +8,4 @@ declare global {
   interface DateConstructor extends Calendar {}
 }
 install(Date.prototype, helpers)
-for (const [name, value] of Object.entries(calendar)) {
-  if (!(name in Date)) Object.defineProperty(Date, name, { value, configurable: true, writable: true })
-}
+install(Date, calendar, true)

@@ -45,5 +45,5 @@ declare global {
     inOrderOf<K extends keyof T>(key: K, series: readonly T[K][], options?: { filter?: boolean }): T[]
   }
 }
-if (!Object.hasOwn(Array, 'wrap')) Object.defineProperty(Array, 'wrap', { value: wrap, configurable: true, writable: true })
+install(Array, { wrap }, true)
 install(Array.prototype, methods)

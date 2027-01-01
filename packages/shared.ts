@@ -5,13 +5,13 @@ export type Methods<T> = {
 }
 
 // Leave pre-existing extensions and native methods intact, including on repeat imports.
-export function install(target: object, helpers: Record<string, Helper>): void {
+export function install(target: object, helpers: Record<string, Helper>, asStatic = false): void {
   for (const [name, fn] of Object.entries(helpers)) {
     if (name in target) continue
     Object.defineProperty(target, name, {
       configurable: true,
       writable: true,
-      value(this: unknown, ...args: unknown[]): unknown {
+      value: asStatic ? fn : function (this: unknown, ...args: unknown[]): unknown {
         return Reflect.apply(fn, undefined, [this, ...args])
       },
     })

@@ -51,6 +51,21 @@
       "types": "./dist/base/src/prototype/array.d.ts",
       "import": "./dist/prototype/array.js",
       "require": "./dist/prototype/array.cjs"
+    },
+    "./presence": {
+      "types": "./dist/base/src/presence.d.ts",
+      "import": "./dist/presence.js",
+      "require": "./dist/presence.cjs"
+    },
+    "./prototype/presence": {
+      "types": "./dist/base/src/prototype/presence.d.ts",
+      "import": "./dist/prototype/presence.js",
+      "require": "./dist/prototype/presence.cjs"
+    },
+    "./prototype/object": {
+      "types": "./dist/base/src/prototype/object.d.ts",
+      "import": "./dist/prototype/object.js",
+      "require": "./dist/prototype/object.cjs"
     }
   },
   "files": [
