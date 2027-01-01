@@ -51,6 +51,16 @@
       "types": "./dist/date/src/calendar.d.ts",
       "import": "./dist/calendar.js",
       "require": "./dist/calendar.cjs"
+    },
+    "./format": {
+      "types": "./dist/date/src/format.d.ts",
+      "import": "./dist/format.js",
+      "require": "./dist/format.cjs"
+    },
+    "./prototype/format": {
+      "types": "./dist/date/src/prototype/format.d.ts",
+      "import": "./dist/prototype/format.js",
+      "require": "./dist/prototype/format.cjs"
     }
   },
   "files": [

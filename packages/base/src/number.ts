@@ -13,11 +13,7 @@ export {
 export const inMilliseconds = (n: number) => n * 1000
 export const multipleOf = (n: number, divisor: number) => divisor === 0 ? n === 0 : n % divisor === 0
 
-const suffix = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' }
-export function ordinal(n: number) {
-  return suffix[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)]
-}
-export const ordinalize = (n: number) => String(n) + ordinal(n)
+export { ordinal, ordinalize } from '../../ordinal.js'
 
 type Format = 'currency' | 'percentage' | 'phone' | 'rounded' | 'delimited' | 'human' | 'humanSize'
 export function toFs(n: number, format?: Format, options: Intl.NumberFormatOptions = {}) {

@@ -30,7 +30,7 @@ export default defineConfig({
     include: ['packages/*/src/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**/*.ts', 'packages/shared.ts'],
+      include: ['packages/*/src/**/*.ts', 'packages/*.ts'],
       exclude: ['**/*.test.ts'],
       reporter: ['text', 'lcov', 'json-summary'],
       thresholds: { branches: 90, lines: 90, statements: 90, functions: 90 },
