@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import './prototype/number.js'
+import { Duration } from './duration.util.js'
 
 it('exports singular and plural duration constructors', () => {
   const n = 2
@@ -20,4 +21,26 @@ it('uses an explicit or current reference date', () => {
     expect((1.5).seconds().until(new Date(0))).toEqual(new Date(-1500))
     expect((15).milliseconds().since(new Date(0))).toEqual(new Date(15))
   } finally { vi.useRealTimers() }
+})
+
+it('uses mean year and month lengths only in scalar conversions', () => {
+  expect((1).year().inSeconds()).toBe(31556952)
+  expect((2).months().inSeconds()).toBe(5259492)
+  expect((2).weeks().inDays()).toBe(14)
+  expect((14).days().inWeeks()).toBe(2)
+  expect((6).hours().inMinutes()).toBe(360)
+  expect((30).minutes().inHours()).toBe(0.5)
+  expect((1).year().inMonths()).toBe(12)
+  expect((6).months().inYears()).toBe(0.5)
+  expect((-1.5).seconds().inSeconds()).toBe(-1)
+  expect((250).milliseconds().value).toBe(0.25)
+})
+it('parses and formats ISO durations and supports before and after', () => {
+  const text = 'P1Y2M3W4DT5H6M7.008S'
+  expect(Duration.parse(text).iso8601()).toBe(text)
+  expect((1.5).seconds().iso8601()).toBe('PT1.5S')
+  expect((2).days().iso8601()).toBe('P2D')
+  expect((1).minute().after(new Date(0))).toEqual(new Date(60000))
+  expect((1).minute().before(new Date(0))).toEqual(new Date(-60000))
+  expect(() => Duration.parse('invalid')).toThrow(RangeError)
 })
