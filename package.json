@@ -19,10 +19,11 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --type-aware --deny-warnings packages vite.config.ts",
+    "lint": "oxlint --type-aware --deny-warnings packages checks vite.config.ts",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "check:packages": "sh checks/packages.sh"
   },
   "devDependencies": {
     "@babel/core": "8.1.9",
