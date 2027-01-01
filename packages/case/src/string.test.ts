@@ -144,3 +144,40 @@ it('looks up own constants only in a supplied namespace', () => {
   }
   expect(() => 'X'.constantize(root)).toThrow('Unknown constant: X')
 })
+
+it('applies suffixes only to the end of a compound word', () => {
+  for (const word of ['ox','mice','mouse','matrix','wife','analysis','datum','octopus','octopi','axis',
+    'quizzes','databases','matrices','indices','statuses','axes','shoes','crises','buses','boxes','tomatoes',
+    'movies','series','wolves','cities','wives','motives','hives','analyses','diagnoses','news','glass','fish']) {
+    const compound = word + 'case'
+    expect(compound.pluralize()).toBe(compound + 's')
+    expect(compound.singularize()).toBe(compound)
+  }
+  expect('oxen'.pluralize()).toBe('oxen')
+  expect('dormouse'.pluralize()).toBe('dormouses')
+  expect('lice'.pluralize()).toBe('lice')
+  expect('lice'.singularize()).toBe('louse')
+  expect('slice'.pluralize()).toBe('slices')
+  expect('slice'.singularize()).toBe('slice')
+  expect('foxen'.singularize()).toBe('foxen')
+  expect('coaxes'.singularize()).toBe('coax')
+  expect('praxis'.pluralize()).toBe('praxis')
+  expect('taxes'.singularize()).toBe('tax')
+  expect('bus'.singularize()).toBe('bus')
+  expect('status'.singularize()).toBe('status')
+  expect('docuseries'.singularize()).toBe('docuseries')
+})
+it('handles mixed case, literal separators and namespace boundary cases', () => {
+  expect('a_bCD'.camelize()).toBe('ABcd')
+  expect('Numbers2IDs'.underscore()).toBe('numbers2_i_ds')
+  expect('HTMLParser'.underscore()).toBe('html_parser')
+  expect('a ID'.humanize()).toBe('A id')
+  expect('a id'.humanize()).toBe('A id')
+  expect('a_id_b_id'.humanize()).toBe('A id b')
+  expect('A  B'.parameterize({separator: 'xx'})).toBe('axxb')
+  expect('::Admin::Thing'.safeConstantize({ Admin: { Thing: 'ok' } })).toBe('ok')
+  expect('A::B'.constantize({ A: Object.assign(() => 1, { B: 0 }) })).toBe(0)
+  expect('A!'.safeConstantize({ 'A!': 1 })).toBeUndefined()
+  expect('aB'.safeConstantize({ aB: 1 })).toBeUndefined()
+  expect('A'.safeConstantize(new (class { get A() { return 1 } })())).toBeUndefined()
+})
