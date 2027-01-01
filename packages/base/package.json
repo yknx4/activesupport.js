@@ -66,6 +66,26 @@
       "types": "./dist/base/src/prototype/object.d.ts",
       "import": "./dist/prototype/object.js",
       "require": "./dist/prototype/object.cjs"
+    },
+    "./escape": {
+      "types": "./dist/base/src/escape.d.ts",
+      "import": "./dist/escape.js",
+      "require": "./dist/escape.cjs"
+    },
+    "./prototype/escape": {
+      "types": "./dist/base/src/prototype/escape.d.ts",
+      "import": "./dist/prototype/escape.js",
+      "require": "./dist/prototype/escape.cjs"
+    },
+    "./random": {
+      "types": "./dist/base/src/random.d.ts",
+      "import": "./dist/random.js",
+      "require": "./dist/random.cjs"
+    },
+    "./range": {
+      "types": "./dist/base/src/range.d.ts",
+      "import": "./dist/range.js",
+      "require": "./dist/range.cjs"
     }
   },
   "files": [

@@ -6,3 +6,6 @@ export {
   exclude as arrayExclude, including, excluding, without, inGroups, inGroupsOf, split, extract, extractOptions,
   toSentence, toFs as arrayToFs, many, sole, indexBy, indexWith, pluck, pick, minimum, maximum, inOrderOf,
 } from './array.js'
+export * from './escape.js'
+export * from './random.js'
+export { covers, overlap, overlaps, sole as rangeSole, sum, type Range } from './range.js'
