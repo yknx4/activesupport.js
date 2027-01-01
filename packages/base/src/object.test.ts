@@ -52,3 +52,50 @@ it('encodes Rails query strings, keeps array order and distinguishes nil from em
   expect(o.toQuery(undefined, 'a b')).toBe('a+b')
   expect(o.toQuery("a !'()*~+", 'x y')).toBe('x+y=a+%21%27%28%29%2A~%2B')
 })
+
+it('extracts and merges own keys in place with Rails return values', () => {
+  const obj = { a: 1, b: 2, c: 3 }
+  expect(o.extractKeys(obj, 'c','missing')).toEqual({ c: 3 })
+  expect(obj).toEqual({ a: 1, b: 2 })
+  expect(o.sliceInPlace(obj, 'b')).toEqual({ a: 1 })
+  expect(obj).toEqual({ b: 2 })
+  expect(o.exceptInPlace(obj, 'b')).toBe(obj)
+  expect(obj).toEqual({})
+  expect(o.reverseUpdate(obj, { a: 1 })).toBe(obj)
+  expect(o.withDefaultsInPlace(obj, { a: 2, b: { x: 0 } })).toEqual({ a: 1, b: { x: 0 } })
+  expect(o.deepMergeInPlace(obj, { a: 4, b: { y: 1 } }, () => 9)).toBe(obj)
+  expect(obj).toEqual({ a: 9, b: { x: 0, y: 1 } })
+})
+it('reads, writes and deletes registered symbols as names in nested records', () => {
+  const x = Symbol.for('x'), privateKey = Symbol('x')
+  const obj = o.withIndifferentAccess({ [x]: [{ x: 1 }], [privateKey]: 42 })
+  expect(obj['x']).toEqual([{ x: 1 }])
+  expect(obj[privateKey]).toBe(42)
+  expect(x in obj).toBe(true)
+  expect(obj[x]).toBe(obj['x'])
+  const nested = obj[x]
+  if (!Array.isArray(nested)) throw new Error('expected an array')
+  const child: unknown = nested[0]
+  expect(child && typeof child === 'object' && Reflect.get(child, x)).toBe(1)
+  obj[x] = 2
+  expect(obj['x']).toBe(2)
+  expect(Object.keys(obj)).toEqual(['x'])
+  obj['__proto__'] = 'safe'
+  expect(Object.getPrototypeOf(obj)).toBe(Object.prototype)
+  delete obj[x]
+  expect('x' in obj).toBe(false)
+})
+it('restores own properties after normal return or failure and merges option defaults deeply', () => {
+  const obj = { timeout: 2 }
+  expect(o.withAttributes(obj, { timeout: 0 }, target => target.timeout)).toBe(0)
+  expect(obj.timeout).toBe(2)
+  expect(() => o.with(obj, { timeout: 3 }, () => { throw new Error('stop') })).toThrow('stop')
+  expect(obj.timeout).toBe(2)
+  const missing: { timeout?: number } = {}
+  expect(() => o.with(missing, { timeout: 0 }, Boolean)).toThrow('Expected an own data property')
+  const key = { get value() { return 1 } }
+  expect(() => o.with(key, { value: 2 }, Boolean)).toThrow(TypeError)
+  const merged = o.withOptions({ nested: { x: 1 } }, options => options)
+  expect(merged()).toEqual({ nested: { x: 1 } })
+  expect(merged({ nested: { y: 2 } })).toEqual({ nested: { x: 1, y: 2 } })
+})

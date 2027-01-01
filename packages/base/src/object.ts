@@ -95,3 +95,76 @@ export function toParam(value: unknown): string {
   // oxlint-disable-next-line typescript/no-base-to-string -- to_param delegates to the value’s string conversion.
   return String(value)
 }
+
+export { symbolizeKeys as toOptions, isPlainObject as extractableOptions }
+
+export function extractKeys(obj: Dictionary, ...keys: string[]) {
+  const taken = slice(obj, ...keys)
+  for (const key of keys) delete obj[key]
+  return taken
+}
+
+export function sliceInPlace(obj: Dictionary, ...keys: string[]) {
+  const keep = new Set(keys)
+  return extractKeys(obj, ...Object.keys(obj).filter(k => !keep.has(k)))
+}
+
+export function exceptInPlace(obj: Dictionary, ...keys: string[]) {
+  for (const key of keys) delete obj[key]
+  return obj
+}
+
+export function deepMergeInPlace(left: Dictionary, right: Dictionary, conflict?: Parameters<typeof deepMerge>[2]) {
+  return Object.defineProperties(left, Object.getOwnPropertyDescriptors(deepMerge(left, right, conflict)))
+}
+
+export function reverseMergeInPlace(obj: Dictionary, defaults: Dictionary) {
+  return Object.defineProperties(obj, Object.getOwnPropertyDescriptors(reverseMerge(obj, defaults)))
+}
+export { reverseMergeInPlace as reverseUpdate, reverseMergeInPlace as withDefaultsInPlace }
+
+// Only normalize registered symbols. Local symbols may carry unrelated private metadata.
+export function withIndifferentAccess(value: Dictionary): Record<PropertyKey, unknown>
+export function withIndifferentAccess(value: unknown): unknown
+export function withIndifferentAccess(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withIndifferentAccess)
+  if (!isPlainObject(value)) return value
+  const entries = Reflect.ownKeys(value).map<[PropertyKey, unknown]>(key => [
+    normalizeKey(key),
+    withIndifferentAccess(Reflect.get(value, key)),
+  ])
+  return new Proxy(Object.fromEntries<unknown>(entries), {
+    get: (target, key) => Reflect.get(target, normalizeKey(key)) as unknown,
+    has: (target, key) => Reflect.has(target, normalizeKey(key)),
+    set(target, key, item: unknown) {
+      return Reflect.defineProperty(target, normalizeKey(key), {
+        value: withIndifferentAccess(item), enumerable: true, configurable: true, writable: true,
+      })
+    },
+    deleteProperty: (target, key) => Reflect.deleteProperty(target, normalizeKey(key)),
+  })
+}
+function normalizeKey(key: string | symbol) {
+  return typeof key === 'symbol' ? Symbol.keyFor(key) ?? key : key
+}
+export { withIndifferentAccess as nestedUnderIndifferentAccess }
+
+export function withAttributes<T extends object, R>(obj: T, fields: Partial<T>, callback: (value: T) => R): R {
+  const saved = new Map<PropertyKey, PropertyDescriptor>()
+  try {
+    for (const key of Reflect.ownKeys(fields)) {
+      const descriptor = Object.getOwnPropertyDescriptor(obj, key)
+      if (!descriptor || !('value' in descriptor)) throw new TypeError('Expected an own data property')
+      saved.set(key, descriptor)
+      Object.defineProperty(obj, key, { value: Reflect.get(fields, key) as unknown })
+    }
+    return callback(obj)
+  } finally {
+    for (const [key, descriptor] of saved) Object.defineProperty(obj, key, descriptor)
+  }
+}
+export { withAttributes as with }
+
+export function withOptions<R>(defaults: Dictionary, fn: (options: Dictionary) => R) {
+  return (options: Dictionary = {}) => fn(deepMerge(defaults, options))
+}
