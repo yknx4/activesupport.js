@@ -1,6 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "vitest", "import", "promise"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "vitest",
+    "import",
+    "promise"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -28,5 +35,21 @@
     "vitest/no-focused-tests": "error",
     "vitest/no-disabled-tests": "error"
   },
-  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/reports/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/coverage/**",
+    "**/reports/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/src/index.ts"
+      ],
+      "rules": {
+        "import/no-unassigned-import": "off",
+        "unicorn/consistent-function-scoping": "off"
+      }
+    }
+  ]
 }
