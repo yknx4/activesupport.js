@@ -69,12 +69,10 @@ export function split<T>(items: readonly T[], separator: T | ((item: T) => boole
 }
 export function extract<T>(items: T[], predicate: (item: T) => boolean) {
   const found: T[] = []
-  let kept = 0
-  for (const item of items) {
-    if (predicate(item)) found.push(item)
-    else items[kept++] = item
-  }
-  items.length = kept
+  const kept: T[] = []
+  for (const item of items) (predicate(item) ? found : kept).push(item)
+  items.length = 0
+  for (const item of kept) items.push(item)
   return found
 }
 export function extractOptions(items: unknown[]) {

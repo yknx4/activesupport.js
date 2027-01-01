@@ -19,12 +19,13 @@ export function covers<T extends Endpoint>([a, b, open]: Range<T>, value: T | Ra
 }
 
 export function sole([a, b, open]: Range<number>) {
-  if (a === null || b === null || (open ? a + 1 !== b : a !== b)) throw new RangeError('Expected one integer')
+  if (a === null || b === null || !Number.isSafeInteger(a) || !Number.isSafeInteger(b) || (open ? a + 1 !== b : a !== b)) throw new RangeError('Expected one integer')
   return a
 }
 
 export function sum([a, b, open]: Range<number>, initial = 0) {
   if (a === null || b === null) throw new RangeError('Cannot sum an unbounded range')
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) throw new RangeError('Expected integer endpoints')
   const end = open ? b - 1 : b
   return end < a ? initial : initial + (end - a + 1) * (end + a) / 2
 }

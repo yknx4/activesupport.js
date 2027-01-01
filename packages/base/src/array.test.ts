@@ -48,6 +48,11 @@ it('splits without losing empty groups and extracts in place', () => {
   expect(a.extract(i => i%2 === 0)).toEqual([2,4])
   expect(a.extractOptions()).toEqual({})
   expect(a).toEqual([1,3,5])
+  expect(() => a.extract(i => {
+    if (i === 5) throw new Error('predicate')
+    return i === 1
+  })).toThrow('predicate')
+  expect(a).toEqual([1,3,5])
   const b = [1,{ foo: 'bar' }]
   expect(b.extractOptions()).toEqual({ foo: 'bar' })
   expect(b).toEqual([1])

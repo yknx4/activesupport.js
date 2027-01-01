@@ -14,7 +14,8 @@ function limitOf(n: number): number {
   return n
 }
 
-export function reverse(text: string) { return Array.from(text).toReversed().join('') }
+// oxlint-disable-next-line unicorn/no-array-reverse -- A fresh array works in browsers predating toReversed.
+export function reverse(text: string) { return Array.from(text).reverse().join('') }
 
 export function remove(text: string, ...patterns: (string | RegExp)[]) {
   return patterns.reduce<string>((s, p) => typeof p === 'string'
