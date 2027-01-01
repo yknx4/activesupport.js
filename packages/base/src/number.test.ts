@@ -57,3 +57,8 @@ it('supports NumberHelper precision, separators, grouping and phone options', ()
   expect(numberToPhone(5551234, { areaCode: true })).toBe('5551234')
   expect(numberToPhone(1234, { countryCode: '', extension: ' ' })).toBe('1234')
 })
+
+it('rejects unknown formats for JavaScript callers', () => {
+  // @ts-expect-error Check the runtime guard as well as the TypeScript union.
+  expect(() => (1).toFs('bad')).toThrow('Unknown number format')
+})

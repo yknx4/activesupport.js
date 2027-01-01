@@ -10,17 +10,17 @@ describe('String Helpers', () => {
   })
 
   describe('truncate', () => {
-    it('should return string if lenght is greater', () => expect('foo'.truncate(4)).toEqual('foo'))
-    it('should truncate with only lenght', () => expect('Oh dear! Oh dear! I shall be late!'.truncate(20)).toEqual('Oh dear! Oh dear!...'))
-    it('should truncate with ommision', () => expect('Oh dear! Oh dear! I shall be late!'.truncate(20, { omission: '&hellip;' })).toEqual('Oh dear! Oh &hellip;'))
+    it('should return string if length is greater', () => expect('foo'.truncate(4)).toEqual('foo'))
+    it('should truncate with only length', () => expect('Oh dear! Oh dear! I shall be late!'.truncate(20)).toEqual('Oh dear! Oh dear!...'))
+    it('should truncate with omission', () => expect('Oh dear! Oh dear! I shall be late!'.truncate(20, { omission: '&hellip;' })).toEqual('Oh dear! Oh &hellip;'))
     it('should truncate with string separator', () => expect('Oh dear! Oh dear! I shall be late!'.truncate(18, { separator: ' ' })).toEqual('Oh dear! Oh...'))
     it('should truncate with regex separator', () => expect('Oh dear! Oh dear! I shall be late!'.truncate(18, { separator: /\s/ })).toEqual('Oh dear! Oh...'))
   })
 
   describe('truncateWords', () => {
     it('should return string if word count is greater', () => expect('foo'.truncateWords(2)).toEqual('foo'))
-    it('should truncate words with only lenght', () => expect('Oh dear! Oh dear! I shall be late!'.truncateWords(4)).toEqual('Oh dear! Oh dear!...'))
-    it('should truncate words with ommision', () => expect('Oh dear! Oh dear! I shall be late!'.truncateWords(4, { omission: '&hellip;' })).toEqual('Oh dear! Oh dear!&hellip;'))
+    it('should truncate words with only length', () => expect('Oh dear! Oh dear! I shall be late!'.truncateWords(4)).toEqual('Oh dear! Oh dear!...'))
+    it('should truncate words with omission', () => expect('Oh dear! Oh dear! I shall be late!'.truncateWords(4, { omission: '&hellip;' })).toEqual('Oh dear! Oh dear!&hellip;'))
     it('should truncate words with string separator', () => expect('Oh dear! Oh dear! I shall be late!'.truncateWords(3, { separator: '!' })).toEqual('Oh dear! Oh dear! I shall be late...'))
     it('should truncate words with regex separator', () => expect('Oh dear! Oh dear! I shall be late!'.truncateWords(4, { separator: /\s/ })).toEqual('Oh dear! Oh dear!...'))
   })
@@ -81,7 +81,8 @@ describe('String Helpers', () => {
   })
 
   describe('chomp', () => {
-    const testChomp = (input: string, expectation: string, separator?: string) => it(`chomps <${escape(input)}> to <${escape(expectation)}>. separator: <${escape(separator ?? 'undefined')}>. result: <${escape(input.chomp(separator))}>`, () => expect(input.chomp(separator)).toEqual(expectation))
+    const testChomp = (input: string, expectation: string, separator?: string) =>
+      it('chomps ' + JSON.stringify([input, separator]), () => expect(input.chomp(separator)).toEqual(expectation))
     testChomp('hello', 'hello')
     testChomp('hello\n', 'hello')
     testChomp('hello\r\n', 'hello')
@@ -100,7 +101,7 @@ describe('String Helpers', () => {
   })
 
   describe('hex', () => {
-    const testHex = (input: string, expectation: number) => it(`gets hext from ${input} to ${expectation}`, () => expect(input.hex()).toEqual(expectation))
+    const testHex = (input: string, expectation: number) => it(`gets hex from ${input} to ${expectation}`, () => expect(input.hex()).toEqual(expectation))
     testHex('0x0a', 10)
     testHex('-1234', -4660)
     testHex('0', 0)

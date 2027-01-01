@@ -36,3 +36,8 @@ it('renders positive, negative and zero offsets including fractional hours', () 
   expect(date.formattedOffset()).toBe('+00:00')
   expect(date.formattedOffset(true,'UTC')).toBe('UTC')
 })
+
+it('rejects unknown formats for JavaScript callers', () => {
+  // @ts-expect-error Check the runtime guard as well as the TypeScript union.
+  expect(() => new Date(0).toFs('bad')).toThrow('Unknown date format')
+})
