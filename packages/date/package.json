@@ -61,11 +61,11 @@
   "scripts": {
     "build": "vite build --config ../../vite.config.ts && tsc"
   },
-  "dependencies": {
-    "@js-temporal/polyfill": "^0.5.1"
-  },
   "sideEffects": [
     "./dist/index.*",
     "./dist/prototype/*"
-  ]
+  ],
+  "dependencies": {
+    "temporal-polyfill": "^1.0.9"
+  }
 }

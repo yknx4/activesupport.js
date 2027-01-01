@@ -1,2 +1,3 @@
-import './string'
-import './date'
+import './prototype/date.js'
+import './prototype/number.js'
+import './prototype/string.js'

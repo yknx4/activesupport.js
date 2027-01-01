@@ -1,21 +1,12 @@
-import { DateTime } from 'luxon'
+import { Temporal } from 'temporal-polyfill'
 
-declare global {
-  interface String {
-    toDate(): Date
-    toTime(): DateTime
-    toDateTime(): DateTime
+export function toTime(text: string, zone = Temporal.Now.timeZoneId()) {
+  if (/[T ]\d{2}:\d{2}.*(?:z|[+-]\d{2}:?\d{2})$/i.test(text)) {
+    return Temporal.Instant.from(text).toZonedDateTimeISO(zone)
   }
+  return Temporal.PlainDateTime.from(text).toZonedDateTime(zone)
 }
-
-String.prototype.toDate = function () {
-  return DateTime.fromISO(this.toString()).toJSDate()
+export function toDate(text: string, zone?: string) {
+  return new Date(toTime(text, zone).epochMilliseconds)
 }
-
-String.prototype.toTime = function () {
-  return DateTime.fromISO(this.toString())
-}
-
-String.prototype.toDateTime = String.prototype.toTime
-
-export type StringHelpers = String
+export { toTime as toDateTime, toTime as inTimeZone }
