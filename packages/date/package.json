@@ -11,6 +11,41 @@
       "types": "./dist/date/src/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./pure": {
+      "types": "./dist/date/src/pure.d.ts",
+      "import": "./dist/pure.js",
+      "require": "./dist/pure.cjs"
+    },
+    "./date": {
+      "types": "./dist/date/src/date.d.ts",
+      "import": "./dist/date.js",
+      "require": "./dist/date.cjs"
+    },
+    "./number": {
+      "types": "./dist/date/src/number.d.ts",
+      "import": "./dist/number.js",
+      "require": "./dist/number.cjs"
+    },
+    "./string": {
+      "types": "./dist/date/src/string.d.ts",
+      "import": "./dist/string.js",
+      "require": "./dist/string.cjs"
+    },
+    "./prototype/date": {
+      "types": "./dist/date/src/prototype/date.d.ts",
+      "import": "./dist/prototype/date.js",
+      "require": "./dist/prototype/date.cjs"
+    },
+    "./prototype/number": {
+      "types": "./dist/date/src/prototype/number.d.ts",
+      "import": "./dist/prototype/number.js",
+      "require": "./dist/prototype/number.cjs"
+    },
+    "./prototype/string": {
+      "types": "./dist/date/src/prototype/string.d.ts",
+      "import": "./dist/prototype/string.js",
+      "require": "./dist/prototype/string.cjs"
     }
   },
   "files": [
@@ -28,5 +63,9 @@
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1"
-  }
+  },
+  "sideEffects": [
+    "./dist/index.*",
+    "./dist/prototype/*"
+  ]
 }

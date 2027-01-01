@@ -1,6 +1,19 @@
-// Importing two bundles must not replace a native method or another library's extension.
-export function install(target: object, methods: Record<string, unknown>): void {
-  for (const [name, value] of Object.entries(methods)) {
-    if (!(name in target)) Object.defineProperty(target, name, { value, writable: true, configurable: true })
+type Helper = (...args: never[]) => unknown
+
+export type Methods<T> = {
+  [K in keyof T]: T[K] extends (value: never, ...args: infer A) => infer R ? (...args: A) => R : never
+}
+
+// Leave pre-existing extensions and native methods intact, including on repeat imports.
+export function install(target: object, helpers: Record<string, Helper>): void {
+  for (const [name, fn] of Object.entries(helpers)) {
+    if (name in target) continue
+    Object.defineProperty(target, name, {
+      configurable: true,
+      writable: true,
+      value(this: unknown, ...args: unknown[]): unknown {
+        return Reflect.apply(fn, undefined, [this, ...args])
+      },
+    })
   }
 }

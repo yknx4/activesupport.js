@@ -11,6 +11,46 @@
       "types": "./dist/base/src/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./pure": {
+      "types": "./dist/base/src/pure.d.ts",
+      "import": "./dist/pure.js",
+      "require": "./dist/pure.cjs"
+    },
+    "./string": {
+      "types": "./dist/base/src/string.d.ts",
+      "import": "./dist/string.js",
+      "require": "./dist/string.cjs"
+    },
+    "./number": {
+      "types": "./dist/base/src/number.d.ts",
+      "import": "./dist/number.js",
+      "require": "./dist/number.cjs"
+    },
+    "./array": {
+      "types": "./dist/base/src/array.d.ts",
+      "import": "./dist/array.js",
+      "require": "./dist/array.cjs"
+    },
+    "./object": {
+      "types": "./dist/base/src/object.d.ts",
+      "import": "./dist/object.js",
+      "require": "./dist/object.cjs"
+    },
+    "./prototype/string": {
+      "types": "./dist/base/src/prototype/string.d.ts",
+      "import": "./dist/prototype/string.js",
+      "require": "./dist/prototype/string.cjs"
+    },
+    "./prototype/number": {
+      "types": "./dist/base/src/prototype/number.d.ts",
+      "import": "./dist/prototype/number.js",
+      "require": "./dist/prototype/number.cjs"
+    },
+    "./prototype/array": {
+      "types": "./dist/base/src/prototype/array.d.ts",
+      "import": "./dist/prototype/array.js",
+      "require": "./dist/prototype/array.cjs"
     }
   },
   "files": [
@@ -25,5 +65,9 @@
   "license": "MIT",
   "scripts": {
     "build": "vite build --config ../../vite.config.ts && tsc"
-  }
+  },
+  "sideEffects": [
+    "./dist/index.*",
+    "./dist/prototype/*"
+  ]
 }

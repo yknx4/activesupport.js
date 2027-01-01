@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import './string.js'
+import './prototype/string.js'
+import { reverse, squish } from './string.js'
 describe('String Helpers', () => {
   describe('remove', () => {
     it('should remove pattern', () => expect('Hello World'.remove(/Hello /)).toEqual('World'))
@@ -133,11 +134,12 @@ describe('String Helpers', () => {
 
 it('installs writable, non-enumerable helpers without replacing built-ins', async () => {
   const { install } = await import('../../shared.js')
-  const before = String.prototype.at
+  const before = Object.getOwnPropertyDescriptor(String.prototype, 'at')
   install(String.prototype, { at: () => 'changed' })
-  expect(String.prototype.at).toBe(before)
-  expect(Object.getOwnPropertyDescriptor(String.prototype, 'squish')).toEqual({
-    value: String.prototype.squish, enumerable: false, configurable: true, writable: true,
+  expect(Object.getOwnPropertyDescriptor(String.prototype, 'at')).toEqual(before)
+  expect(squish(' a   b ')).toBe('a b')
+  expect(Object.getOwnPropertyDescriptor(String.prototype, 'squish')).toMatchObject({
+    enumerable: false, configurable: true, writable: true,
   })
 })
 it('applies filters to every occurrence', () => {
@@ -157,7 +159,7 @@ it('applies filters to every occurrence', () => {
   expect('a b'.lines(' ')).toEqual(['a', 'b'])
 })
 it('slices code points and respects boundaries', () => {
-  expect('🥝ab'.reverse()).toBe('ba🥝')
+  expect(reverse('🥝ab')).toBe('ba🥝')
   expect('🥝ab'.first()).toBe('🥝')
   expect('a🥝b'.last(2)).toBe('🥝b')
   expect('ab'.to(-1)).toBe('ab')

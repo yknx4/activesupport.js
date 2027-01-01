@@ -1,2 +1,2 @@
-import './string.js'
-import './number.js'
+import './prototype/string.js'
+import './prototype/number.js'

@@ -11,6 +11,41 @@
       "types": "./dist/case/src/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./pure": {
+      "types": "./dist/case/src/pure.d.ts",
+      "import": "./dist/pure.js",
+      "require": "./dist/pure.cjs"
+    },
+    "./string": {
+      "types": "./dist/case/src/string.d.ts",
+      "import": "./dist/string.js",
+      "require": "./dist/string.cjs"
+    },
+    "./inflection": {
+      "types": "./dist/case/src/inflection.d.ts",
+      "import": "./dist/inflection.js",
+      "require": "./dist/inflection.cjs"
+    },
+    "./transliteration": {
+      "types": "./dist/case/src/transliteration.d.ts",
+      "import": "./dist/transliteration.js",
+      "require": "./dist/transliteration.cjs"
+    },
+    "./prototype/string": {
+      "types": "./dist/case/src/prototype/string.d.ts",
+      "import": "./dist/prototype/string.js",
+      "require": "./dist/prototype/string.cjs"
+    },
+    "./prototype/inflection": {
+      "types": "./dist/case/src/prototype/inflection.d.ts",
+      "import": "./dist/prototype/inflection.js",
+      "require": "./dist/prototype/inflection.cjs"
+    },
+    "./prototype/transliteration": {
+      "types": "./dist/case/src/prototype/transliteration.d.ts",
+      "import": "./dist/prototype/transliteration.js",
+      "require": "./dist/prototype/transliteration.cjs"
     }
   },
   "files": [
@@ -29,5 +64,9 @@
   "dependencies": {
     "pluralize": "^8.0.0",
     "transliteration": "^2.7.0"
-  }
+  },
+  "sideEffects": [
+    "./dist/index.*",
+    "./dist/prototype/*"
+  ]
 }

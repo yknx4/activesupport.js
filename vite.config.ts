@@ -1,9 +1,16 @@
+import { existsSync, readdirSync } from 'node:fs'
 import { transformAsync } from '@babel/core'
 import { defineConfig } from 'vitest/config'
 
+const entry = Object.fromEntries(
+  (existsSync('src') ? readdirSync('src', { recursive: true, encoding: 'utf8' }) : [])
+    .filter(path => /^[\w/]+\.ts$/.test(path))
+    .map(path => [path.slice(0, -3), 'src/' + path]),
+)
+
 export default defineConfig({
   build: {
-    lib: { entry: 'src/index.ts', formats: ['es', 'cjs'], fileName: 'index' },
+    lib: { entry, formats: ['es', 'cjs'] },
     minify: false,
     // Vite's syntax floor is newer than some browsers in "cover 99%".
     target: false,
