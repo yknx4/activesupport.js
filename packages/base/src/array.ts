@@ -1,5 +1,5 @@
 import { isPlainObject } from './object.js'
-export { compactBlank, toParam, toQuery } from './object.js'
+export { compactBlank, compactBlankInPlace, toParam, toQuery } from './object.js'
 
 export function wrap<T>(value: T | T[] | null | undefined): T[] {
   if (value === null || value === undefined) return []

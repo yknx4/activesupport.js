@@ -168,3 +168,37 @@ export { withAttributes as with }
 export function withOptions<R>(defaults: Dictionary, fn: (options: Dictionary) => R) {
   return (options: Dictionary = {}) => fn(deepMerge(defaults, options))
 }
+
+export function compactBlankInPlace<T extends unknown[] | Dictionary>(obj: T): T {
+  if (Array.isArray(obj)) {
+    let i = 0
+    for (const value of obj) {
+      if (present(value)) obj[i++] = value
+    }
+    obj.length = i
+  } else {
+    for (const [k, v] of Object.entries(obj)) if (!present(v)) delete obj[k]
+  }
+  return obj
+}
+
+function replaceKeys(obj: Dictionary, transformed: object) {
+  const keys = Reflect.ownKeys(obj)
+  if (!Object.isExtensible(obj) || keys.some(key => !Object.getOwnPropertyDescriptor(obj, key)?.configurable)) {
+    throw new TypeError('Expected a mutable record')
+  }
+  for (const key of keys) Reflect.deleteProperty(obj, key)
+  return Object.defineProperties(obj, Object.getOwnPropertyDescriptors(transformed))
+}
+export const stringifyKeysInPlace = (obj: Dictionary) => replaceKeys(obj, stringifyKeys(obj))
+export const symbolizeKeysInPlace = (obj: Dictionary) => replaceKeys(obj, symbolizeKeys(obj))
+export { symbolizeKeysInPlace as toOptionsInPlace }
+
+export function deepTransformKeysInPlace(obj: Dictionary, fn: (key: string) => PropertyKey) {
+  return replaceKeys(obj, transformKeys(transformValues(obj, item => deepTransformKeys(item, fn)), fn))
+}
+export function deepTransformValuesInPlace(obj: Dictionary, fn: (item: unknown) => unknown) {
+  return replaceKeys(obj, transformValues(obj, item => deepTransformValues(item, fn)))
+}
+export const deepSymbolizeKeysInPlace = (obj: Dictionary) => deepTransformKeysInPlace(obj, Symbol.for)
+export const deepStringifyKeysInPlace = (obj: Dictionary) => replaceKeys(obj, transformValues(stringifyKeys(obj), deepStringifyKeys))

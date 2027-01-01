@@ -96,6 +96,16 @@
       "types": "./dist/base/src/prototype/xml.d.ts",
       "import": "./dist/prototype/xml.js",
       "require": "./dist/prototype/xml.cjs"
+    },
+    "./json": {
+      "types": "./dist/base/src/json.d.ts",
+      "import": "./dist/json.js",
+      "require": "./dist/json.cjs"
+    },
+    "./prototype/json": {
+      "types": "./dist/base/src/prototype/json.d.ts",
+      "import": "./dist/prototype/json.js",
+      "require": "./dist/prototype/json.cjs"
     }
   },
   "files": [

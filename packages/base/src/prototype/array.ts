@@ -27,6 +27,7 @@ declare global {
     extract(predicate: (item: T) => boolean): T[]
     extractOptions(): Record<string, unknown>
     compactBlank(): T[]
+    compactBlankInPlace(): this
     toSentence(options?: Connectors): string
     toParam(): string
     toQuery(key: string): string

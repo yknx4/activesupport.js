@@ -99,3 +99,28 @@ it('restores own properties after normal return or failure and merges option def
   expect(merged()).toEqual({ nested: { x: 1 } })
   expect(merged({ nested: { y: 2 } })).toEqual({ nested: { x: 1, y: 2 } })
 })
+
+it('compacts or transforms the original container without retaining obsolete keys', () => {
+  const items = [null,0,1,'',false]
+  expect(o.compactBlankInPlace(items)).toBe(items)
+  expect(items).toEqual([0,1])
+  const data = { x: [{ y: 1 }], z: '' }
+  expect(o.compactBlankInPlace(data)).toBe(data)
+  expect(data).toEqual({ x: [{ y: 1 }] })
+  expect(o.toOptionsInPlace(data)).toBe(data)
+  expect(data).toEqual({ [Symbol.for('x')]: [{ y: 1 }] })
+  expect(o.stringifyKeysInPlace(data)).toEqual({ x: [{ y: 1 }] })
+  expect(o.deepSymbolizeKeysInPlace(data)).toEqual({ [Symbol.for('x')]: [{ [Symbol.for('y')]: 1 }] })
+  expect(o.deepStringifyKeysInPlace(data)).toEqual({ x: [{ y: 1 }] })
+  expect(o.deepTransformKeysInPlace(data, k => k.toUpperCase())).toBe(data)
+  expect(data).toEqual({ X: [{ Y: 1 }] })
+  expect(o.deepTransformValuesInPlace(data, String)).toBe(data)
+  expect(data).toEqual({ X: [{ Y: '1' }] })
+})
+
+it('rejects immutable records before deleting any keys', () => {
+  const record = Object.defineProperty({ a: 1 }, 'b', { value: 2, enumerable: true })
+  expect(() => o.symbolizeKeysInPlace(record)).toThrow('Expected a mutable record')
+  expect(record).toEqual({ a: 1, b: 2 })
+  expect(() => o.stringifyKeysInPlace(Object.preventExtensions({}))).toThrow(TypeError)
+})
