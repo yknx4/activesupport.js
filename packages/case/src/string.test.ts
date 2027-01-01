@@ -189,3 +189,10 @@ it('normalizes decomposed marks and matches English I18n approximations', () => 
   expect('你好, world!'.parameterize()).toBe('world')
   expect('  a__b - c!'.slugify()).toBe('a__b-c')
 })
+
+it('follows the inflector capitalization rules for accented words', () => {
+  expect('çafé'.camelize()).toBe('çafé')
+  expect('an_Ümlaut'.underscore()).toBe('an_Ümlaut')
+  expect('Málaga y café'.titleize()).toBe('Málaga Y Café')
+  expect('æ Ħ × œ'.titleize()).toBe('Æ Ħ × Œ')
+})

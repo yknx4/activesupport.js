@@ -28,9 +28,15 @@ export function exclude(text: string, value: string) { return !text.includes(val
 
 export function stripHeredoc(text: string) {
   const rows = text.split('\n')
-  const widths = rows.filter(line => line.trim()).map(line => line.search(/[^ \t]/))
-  const width = widths.reduce((a, b) => Math.min(a, b), Infinity)
-  return rows.map(line => line.slice(0, width).trim() ? line : line.slice(width)).join('\n')
+  // Rails removes the lexicographically smallest indent, including its exact mix of tabs and spaces.
+  let prefix: string | undefined
+  for (const row of rows) {
+    const leading = row.match(/^[ \t]*(?=\S)/)?.[0]
+    if (leading !== undefined && (prefix === undefined || leading < prefix)) prefix = leading
+  }
+  if (!prefix) return text
+  const indentation = prefix
+  return rows.map(row => row.startsWith(indentation) ? row.slice(indentation.length) : row).join('\n')
 }
 
 export function truncate(text: string, length: number, { omission = '...', separator }: OmissionOptions = {}) {
@@ -53,13 +59,23 @@ export function truncate(text: string, length: number, { omission = '...', separ
 }
 
 export function truncateWords(text: string, count: number, { omission = '...', separator = /\s+/ }: OmissionOptions = {}) {
-  if (typeof separator === 'string') {
-    const parts = text.split(separator)
-    return parts.length <= count ? text : parts.slice(0, count).join(separator) + omission
-  }
-  let words = 0
-  for (const match of text.matchAll(globalPattern(separator))) {
-    if (++words === count) return text.slice(0, match.index) + omission
+  const pattern = typeof separator === 'string' ? separator : globalPattern(separator)
+  let start = 0
+  for (let word = 1; word <= count && start < text.length; word++) {
+    // Rails requires at least one character before each separator.
+    const next = start + ((text.codePointAt(start) ?? 0) > 0xffff ? 2 : 1)
+    if (typeof pattern === 'string') {
+      const index = text.indexOf(pattern, next)
+      if (index < 0) break
+      if (word === count) return text.slice(0, index) + omission
+      start = index + pattern.length
+    } else {
+      pattern.lastIndex = next
+      const match = pattern.exec(text)
+      if (!match) break
+      if (word === count) return text.slice(0, match.index) + omission
+      start = pattern.lastIndex
+    }
   }
   return text
 }

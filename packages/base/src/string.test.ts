@@ -149,7 +149,7 @@ it('applies filters to every occurrence', () => {
   expect('ab'.exclude('a')).toBe(false)
   expect('ab'.exclude('bcd')).toBe(true)
   expect('    foo\n  bar\n\n  baz'.stripHeredoc()).toBe('  foo\nbar\n\nbaz')
-  expect('   \n  '.stripHeredoc()).toBe('\n')
+  expect('   \n  '.stripHeredoc()).toBe('   \n  ')
   expect('a\n   b'.stripHeredoc()).toBe('a\n   b')
   expect('a\nb'.indent(2, '->')).toBe('->->a\n->->b')
   expect('a.!.'.chomp('.')).toBe('a.!')
@@ -192,4 +192,13 @@ it('cuts by UTF-8 bytes at whole graphemes', () => {
   expect('ae\u0301b'.truncateBytes(3, { omission: '' })).toBe('a')
   expect('👩‍👩‍👦foo'.truncateBytes(9, { omission: '!' })).toBe('!')
   expect(() => 'abc'.truncateBytes(2)).toThrow('omission exceeds byte limit')
+})
+
+it('preserves mixed indentation and counts only nonempty word spans', () => {
+  expect('\tfoo\n  bar'.stripHeredoc()).toBe('foo\n  bar')
+  expect('  foo bar'.truncateWords(1)).toBe(' ...')
+  expect('\tfoo\n  bar'.truncateWords(1)).toBe('\tfoo...')
+  expect('a b'.truncateWords(0)).toBe('a b')
+  expect('-a-b'.truncateWords(1,{ separator: '-' })).toBe('-a...')
+  expect('😃a'.truncateWords(1,{ separator: '' })).toBe('😃...')
 })

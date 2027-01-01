@@ -25,11 +25,12 @@ export function toFs(n: number, format?: Format, options: Intl.NumberFormatOptio
     case 'percentage': return render({ useGrouping: false, minimumFractionDigits: 3 }) + '%'
     case 'delimited': return render({ maximumFractionDigits: 20 })
     case 'rounded': return render({ useGrouping: false, minimumFractionDigits: 3 })
-    case 'phone': return String(n).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3').replace(/^(\d{3})(\d{4})$/, '$1-$2')
+    case 'phone': return String(n).replace(/(\d{0,3})(\d{3})(\d{4})$/, (_, area: string, prefix: string, line: string) =>
+      (area ? area + '-' : '') + prefix + '-' + line)
     case 'human': return render({ notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 })
       .replace(/\b[a-z]/g, c => c.toUpperCase())
     case 'humanSize': {
-      if (Math.abs(n) < 1024) return String(Math.trunc(n)) + (Math.abs(n) === 1 ? ' Byte' : ' Bytes')
+      if (Math.abs(n) < 1024) return String(Math.trunc(n)) + (n === 1 ? ' Byte' : ' Bytes')
       const units = ['KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB']
       let i = 0
       let scaled = n / 1024

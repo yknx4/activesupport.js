@@ -2,13 +2,14 @@ export const upcaseFirst = (text: string) => text.replace(/^./u, c => c.toUpperC
 export const downcaseFirst = (text: string) => text.replace(/^./u, c => c.toLowerCase())
 
 export function camelize(text: string, first: 'upper' | 'lower' = 'upper') {
-  const start = first === 'lower' ? downcaseFirst(text) : upcaseFirst(text)
+  const start = first === 'lower' ? downcaseFirst(text) : text.replace(/^[a-z]/, c => c.toUpperCase())
   return start.replace(/([_/])([a-z\d]*)/gi, (_, sep: string, part: string) =>
     (sep === '/' ? '::' : '') + upcaseFirst(part.toLowerCase()))
 }
 export { camelize as camelcase }
 
 export function underscore(text: string) {
+  if (!/[A-Z-]|::/.test(text)) return text
   return text.replace(/::/g, '/').replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
     .replace(/([a-z\d])([A-Z])/g, '$1_$2').replace(/-/g, '_').toLowerCase()
 }
@@ -28,7 +29,7 @@ export function humanize(text: string, options: boolean | HumanOptions = {}) {
   return capitalize ? upcaseFirst(result) : result
 }
 export function titleize(text: string, options: Pick<HumanOptions, 'keepIdSuffix'> = {}) {
-  return humanize(underscore(text), options).replace(/(^|[^\w'’])([a-z])/g, (_, prefix: string, letter: string) =>
+  return humanize(underscore(text), options).replace(/(^|[^\p{L}\p{N}_'’])(\p{Ll})/gu, (_, prefix: string, letter: string) =>
     prefix + letter.toUpperCase())
 }
 export { titleize as titlecase }
