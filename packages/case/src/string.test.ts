@@ -80,10 +80,10 @@ describe('String Helpers', () => {
   })
 
   describe('transliterates', () => {
-    it('transliterates 你好, world!', () => expect('你好, world!'.transliterate()).toEqual('Ni Hao, world!'))
+    it('transliterates 你好, world!', () => expect('你好, world!'.transliterate()).toEqual('??, world!'))
   })
   describe('slugify', () => {
-    it('slugify 你好, world!', () => expect('你好, world!'.slugify()).toEqual('ni-hao-world'))
+    it('slugify 你好, world!', () => expect('你好, world!'.slugify()).toEqual('world'))
   })
 })
 
@@ -180,4 +180,12 @@ it('handles mixed case, literal separators and namespace boundary cases', () => 
   expect('A!'.safeConstantize({ 'A!': 1 })).toBeUndefined()
   expect('aB'.safeConstantize({ aB: 1 })).toBeUndefined()
   expect('A'.safeConstantize(new (class { get A() { return 1 } })())).toBeUndefined()
+})
+
+it('normalizes decomposed marks and matches English I18n approximations', () => {
+  expect('E\u0301cole Øresund Straße cœur'.transliterate()).toBe('Ecole Oresund Strasse coeur')
+  expect('ÆÐ×ØÞßẞæðøþĐđĦħıĲĳĸĿŀŁłŉŊŋŒœŦŧ'.transliterate()).toBe("AEDxOThssSSaedothDdHhiIJijkLlLl'nNGngOEoeTt")
+  expect('Àž÷ſ🍎你好'.transliterate('_')).toBe('Az_____')
+  expect('你好, world!'.parameterize()).toBe('world')
+  expect('  a__b - c!'.slugify()).toBe('a__b-c')
 })

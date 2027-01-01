@@ -50,7 +50,8 @@
   },
   "files": [
     "dist",
-    "LICENSE-Rails"
+    "LICENSE-Rails",
+    "LICENSE-I18n"
   ],
   "repository": {
     "type": "git",
@@ -65,8 +66,5 @@
   "sideEffects": [
     "./dist/index.*",
     "./dist/prototype/*"
-  ],
-  "devDependencies": {
-    "transliteration": "^2.7.0"
-  }
+  ]
 }
