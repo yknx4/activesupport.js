@@ -62,7 +62,6 @@
     "build": "vite build --config ../../vite.config.ts && tsc"
   },
   "dependencies": {
-    "pluralize": "^8.0.0",
     "transliteration": "^2.7.0"
   },
   "sideEffects": [
