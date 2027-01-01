@@ -9,3 +9,4 @@ export {
 export * from './escape.js'
 export * from './random.js'
 export { covers, overlap, overlaps, sole as rangeSole, sum, type Range } from './range.js'
+export * from './xml.js'

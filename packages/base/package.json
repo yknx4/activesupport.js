@@ -86,10 +86,21 @@
       "types": "./dist/base/src/range.d.ts",
       "import": "./dist/range.js",
       "require": "./dist/range.cjs"
+    },
+    "./xml": {
+      "types": "./dist/base/src/xml.d.ts",
+      "import": "./dist/xml.js",
+      "require": "./dist/xml.cjs"
+    },
+    "./prototype/xml": {
+      "types": "./dist/base/src/prototype/xml.d.ts",
+      "import": "./dist/prototype/xml.js",
+      "require": "./dist/prototype/xml.cjs"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE-Rails"
   ],
   "repository": {
     "type": "git",

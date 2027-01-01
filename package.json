@@ -32,6 +32,7 @@
     "@stryker-mutator/vitest-runner": "10.3.0",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
+    "@xmldom/xmldom": "0.9.12",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2",
