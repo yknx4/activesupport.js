@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import './prototype/number.js'
-import { toFs } from './number.js'
+import { toFs, numberToCurrency, numberToRounded, numberToDelimited, numberToPercentage, numberToPhone, numberToHuman, numberToHumanSize } from './number.js'
 
 it('converts binary units, including fractions and negative values', () => {
   const n = -3.5
@@ -41,4 +41,19 @@ it('formats numbers using Rails defaults and Intl options', () => {
   expect(['KB','MB','GB','TB','PB','EB','ZB'].map((_, i) => toFs(1024 ** (i+1), 'humanSize')))
     .toEqual(['1 KB','1 MB','1 GB','1 TB','1 PB','1 EB','1 ZB'])
   expect(toFs(1024 ** 8, 'humanSize')).toBe('1,020 ZB')
+})
+
+it('supports NumberHelper precision, separators, grouping and phone options', () => {
+  expect(numberToCurrency(-1234.5, { unit: '€', separator: ',', delimiter: '.' })).toBe('-€1.234,50')
+  expect(numberToCurrency(5, { stripInsignificantZeros: true })).toBe('$5')
+  expect(numberToDelimited(12345.67, { delimiter: '' })).toBe('12345.67')
+  expect(numberToPercentage(1234.567, { precision: 2, delimiter: '_' })).toBe('1_234.57%')
+  expect(numberToRounded(1.01, { significant: true, precision: 2 })).toBe('1.0')
+  expect(numberToRounded(123.456, { precision: 0 })).toBe('123')
+  expect(numberToHuman(1234.5, { precision: 2 })).toBe('1.2 Thousand')
+  expect(numberToHumanSize(1234.5, { precision: 2, separator: ',' })).toBe('1,2 KB')
+  expect(numberToPhone(' 0123456789 ', { areaCode: true, countryCode: 1, extension: '09', delimiter: '.' }))
+    .toBe('+1.(012) 345.6789 x 09')
+  expect(numberToPhone(5551234, { areaCode: true })).toBe('5551234')
+  expect(numberToPhone(1234, { countryCode: '', extension: ' ' })).toBe('1234')
 })
