@@ -49,7 +49,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE-Rails"
   ],
   "repository": {
     "type": "git",
@@ -61,11 +62,11 @@
   "scripts": {
     "build": "vite build --config ../../vite.config.ts && tsc"
   },
-  "dependencies": {
-    "transliteration": "^2.7.0"
-  },
   "sideEffects": [
     "./dist/index.*",
     "./dist/prototype/*"
-  ]
+  ],
+  "devDependencies": {
+    "transliteration": "^2.7.0"
+  }
 }

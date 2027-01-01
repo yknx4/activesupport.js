@@ -11,7 +11,7 @@ const entry = Object.fromEntries(
 export default defineConfig({
   build: {
     lib: { entry, formats: ['es', 'cjs'] },
-    minify: false,
+    license: { fileName: 'LICENSES.md' },
     // Vite's syntax floor is newer than some browsers in "cover 99%".
     target: false,
   },
@@ -20,6 +20,7 @@ export default defineConfig({
     apply: 'build',
     async renderChunk(code) {
       const result = await transformAsync(code, {
+        compact: true,
         presets: [['@babel/preset-env', { modules: false }]],
       })
       return result?.code

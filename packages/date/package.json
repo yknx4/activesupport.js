@@ -46,6 +46,11 @@
       "types": "./dist/date/src/prototype/string.d.ts",
       "import": "./dist/prototype/string.js",
       "require": "./dist/prototype/string.cjs"
+    },
+    "./calendar": {
+      "types": "./dist/date/src/calendar.d.ts",
+      "import": "./dist/calendar.js",
+      "require": "./dist/calendar.cjs"
     }
   },
   "files": [
