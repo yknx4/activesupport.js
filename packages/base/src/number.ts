@@ -23,6 +23,7 @@ type Format = 'currency' | 'percentage' | 'phone' | 'rounded' | 'delimited' | 'h
 export function toFs(n: number, format?: Format, options: Intl.NumberFormatOptions = {}) {
   const render = (defaults: Intl.NumberFormatOptions) =>
     new Intl.NumberFormat('en-US', { ...defaults, ...options }).format(n)
+  if (format === undefined) return String(n)
   switch (format) {
     case 'currency': return render({ style: 'currency', currency: 'USD' })
     case 'percentage': return render({ useGrouping: false, minimumFractionDigits: 3 }) + '%'
@@ -42,7 +43,6 @@ export function toFs(n: number, format?: Format, options: Intl.NumberFormatOptio
       }
       return new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3, ...options }).format(scaled) + ' ' + units[i]
     }
-    case undefined: return String(n)
   }
 }
 export { toFs as toFormattedS }
