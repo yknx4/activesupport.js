@@ -1,4 +1,4 @@
-import { Duration, shift, toDateTime, type Units } from './duration.util.js'
+import { type Duration, shift, toDateTime, type Units } from './duration.util.js'
 import { tomorrow, yesterday } from './calendar.js'
 
 export { toDateTime, toDateTime as inTimeZone, toDateTime as toTime, yesterday, tomorrow }
@@ -6,7 +6,7 @@ export const utc = (date: Date) => new Date(date)
 export type Delta = Units | Duration | number
 function units(delta: Delta): Units {
   if (typeof delta === 'number') return { seconds: delta }
-  return delta instanceof Duration ? delta.parts : delta
+  return 'parts' in delta ? delta.parts : delta
 }
 export const advance = (date: Date, delta: Delta) => shift(date, units(delta), 1)
 export const ago = (date: Date, delta: Delta) => shift(date, units(delta), -1)

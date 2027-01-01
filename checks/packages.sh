@@ -19,3 +19,4 @@ for file in pure.mts package.mts; do
 done
 node package.mts
 node -e "require('@activesupport.js/base');require('@activesupport.js/case');require('@activesupport.js/date');require('node:assert/strict').equal(' people '.squish().classify(), 'Person')"
+node -e "const {days} = require('@activesupport.js/date/number'); import('@activesupport.js/date/date').then(({advance}) => require('node:assert/strict').deepEqual(advance(new Date(2024, 1, 28), days(1)), new Date(2024, 1, 29)))"
