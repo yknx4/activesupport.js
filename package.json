@@ -1,21 +1,49 @@
 {
   "name": "activesupport.js",
   "version": "0.1.5",
+  "private": true,
+  "type": "module",
   "description": "ActiveSupport Helpers for JS",
-  "main": "index.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/yknx4/activesupport.js.git"
   },
   "author": "Ale Ornelas",
   "license": "MIT",
-  "devDependencies": {
-    "cz-conventional-changelog": "3.3.0",
-    "husky": "7.0.2"
+  "workspaces": [
+    "packages/*"
+  ],
+  "browserslist": [
+    "cover 99%"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings packages vite.config.ts",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run"
   },
-  "config": {
-    "commitizen": {
-      "path": "./node_modules/cz-conventional-changelog"
+  "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/preset-env": "8.1.5",
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/vitest-runner": "10.3.0",
+    "@types/node": "26.6.12",
+    "@types/pluralize": "0.0.33",
+    "@vitest/coverage-v8": "5.1.2",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.33"
+    },
+    "typed-rest-client": {
+      "qs": "6.17.2"
     }
   }
 }

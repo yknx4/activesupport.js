@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "mutate": ["packages/*/src/**/*.ts", "packages/shared.ts", "!**/*.test.ts"],
+  "reporters": ["progress", "clear-text", "html", "json"],
+  "thresholds": { "high": 95, "low": 90, "break": 90 }
+}
